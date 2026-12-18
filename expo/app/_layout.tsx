@@ -19,6 +19,8 @@ import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
+import { LovableApiGate } from "../components/lovable-api-gate";
+import { StaffProvider } from "../lib/staff";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
 declare const document: {
@@ -86,12 +88,16 @@ export default function RootLayout() {
                 <OSBridge />
                 <StatusBar style="auto" />
                 <ExpandHost>
-                  <Stack
-                    screenOptions={{
-                      headerShown: false,
-                      ...platformStackOptions,
-                    }}
-                  />
+                  <LovableApiGate>
+                    <StaffProvider>
+                      <Stack
+                        screenOptions={{
+                          headerShown: false,
+                          ...platformStackOptions,
+                        }}
+                      />
+                    </StaffProvider>
+                  </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />
               </ThemeProvider>

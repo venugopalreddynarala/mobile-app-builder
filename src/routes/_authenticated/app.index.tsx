@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_authenticated/app/")({
   loader: async ({ context }) => {
     const id = context.membership.restaurant.id;
     await Promise.all([
-      context.queryClient.ensureQueryData(overviewQuery(id)),
+      context.queryClient.fetchQuery(overviewQuery(id)),
       context.queryClient.ensureQueryData(requestsQuery(id)),
     ]);
   },

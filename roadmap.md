@@ -1,12 +1,17 @@
-# SmartQR roadmap (Phase 1)
+# SmartQR roadmap
 
-- [x] Website, phone app and Lovable Cloud created
-- [ ] Database, access rules and demo café
-- [ ] Website: sign-in, restaurant sign-up, owner dashboard (menu, tables, QR codes, staff, settings)
-- [ ] Website: diner ordering from a table QR code, live tracking, service requests, bill and receipt
-- [ ] Website: live orders board and billing with counter payment
-- [ ] Staff phone app: sign-in and role dashboards (kitchen, waiter, cashier, owner/manager)
-- [ ] Demo staff accounts
-- [ ] Automated tests and end-to-end run of the acceptance scenarios
+## Phase 1 (done)
+- [x] Website, staff phone app and Lovable Cloud
+- [x] Database, access rules and demo café with five demo staff accounts
+- [x] Website: sign-in, restaurant sign-up, owner dashboard (overview, live orders, tables and QR codes, billing, menu, staff, settings)
+- [x] Website: diner ordering from a table QR code, order tracking, service requests, bill and receipt
+- [x] Staff phone app: sign-in and role sections (today, orders, floor, bills, stock, take order)
+- [x] Automated rule tests and an end-to-end run of the acceptance scenarios
 
-Later: Phase 2 (Razorpay, analytics, feedback, branches, invoices, push) and Phase 3 (AI, inventory, subscriptions).
+## Open
+- [ ] Check the staff app on a real iPhone and Android phone (so far checked in Quick view only)
+- [ ] Phone app account deletion screen, needed before App Store submission (waits on store submission)
+
+## Later
+- Phase 2: Razorpay online payment (needs the owner's Razorpay test keys), sales charts and reports, feedback, multiple branches, GST invoices and kitchen tickets, coupons, split bills, push notifications, instant (not polled) updates for diners and the phone app
+- Phase 3: AI recommendations and assistant, inventory, subscriptions and platform-owner dashboard, loyalty, store submission

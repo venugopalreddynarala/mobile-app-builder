@@ -23,6 +23,17 @@ import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenti
 import { Route as AuthenticatedAppStaffRouteImport } from './routes/_authenticated/app.staff'
 import { Route as AuthenticatedAppTablesRouteImport } from './routes/_authenticated/app.tables'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as MenuSlugTokenRouteImport } from './routes/menu.$slug.$token'
+import { Route as ApiPublicStaffBillsRouteImport } from './routes/api/public/staff.bills'
+import { Route as ApiPublicStaffFloorRouteImport } from './routes/api/public/staff.floor'
+import { Route as ApiPublicStaffManualOrdersRouteImport } from './routes/api/public/staff.manual-orders'
+import { Route as ApiPublicStaffMeRouteImport } from './routes/api/public/staff.me'
+import { Route as ApiPublicStaffMenuRouteImport } from './routes/api/public/staff.menu'
+import { Route as ApiPublicStaffOrderItemsRouteImport } from './routes/api/public/staff.order-items'
+import { Route as ApiPublicStaffOrdersRouteImport } from './routes/api/public/staff.orders'
+import { Route as ApiPublicStaffOverviewRouteImport } from './routes/api/public/staff.overview'
+import { Route as ApiPublicStaffRequestsRouteImport } from './routes/api/public/staff.requests'
+import { Route as ApiPublicStaffTablesRouteImport } from './routes/api/public/staff.tables'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -94,6 +105,63 @@ const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   path: '/api/public/version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MenuSlugTokenRoute = MenuSlugTokenRouteImport.update({
+  id: '/menu/$slug/$token',
+  path: '/menu/$slug/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStaffBillsRoute = ApiPublicStaffBillsRouteImport.update({
+  id: '/api/public/staff/bills',
+  path: '/api/public/staff/bills',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStaffFloorRoute = ApiPublicStaffFloorRouteImport.update({
+  id: '/api/public/staff/floor',
+  path: '/api/public/staff/floor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStaffManualOrdersRoute =
+  ApiPublicStaffManualOrdersRouteImport.update({
+    id: '/api/public/staff/manual-orders',
+    path: '/api/public/staff/manual-orders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicStaffMeRoute = ApiPublicStaffMeRouteImport.update({
+  id: '/api/public/staff/me',
+  path: '/api/public/staff/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStaffMenuRoute = ApiPublicStaffMenuRouteImport.update({
+  id: '/api/public/staff/menu',
+  path: '/api/public/staff/menu',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStaffOrderItemsRoute =
+  ApiPublicStaffOrderItemsRouteImport.update({
+    id: '/api/public/staff/order-items',
+    path: '/api/public/staff/order-items',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicStaffOrdersRoute = ApiPublicStaffOrdersRouteImport.update({
+  id: '/api/public/staff/orders',
+  path: '/api/public/staff/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStaffOverviewRoute = ApiPublicStaffOverviewRouteImport.update({
+  id: '/api/public/staff/overview',
+  path: '/api/public/staff/overview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStaffRequestsRoute = ApiPublicStaffRequestsRouteImport.update({
+  id: '/api/public/staff/requests',
+  path: '/api/public/staff/requests',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStaffTablesRoute = ApiPublicStaffTablesRouteImport.update({
+  id: '/api/public/staff/tables',
+  path: '/api/public/staff/tables',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -108,7 +176,18 @@ export interface FileRoutesByFullPath {
   '/app/staff': typeof AuthenticatedAppStaffRoute
   '/app/tables': typeof AuthenticatedAppTablesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/menu/$slug/$token': typeof MenuSlugTokenRoute
   '/app/': typeof AuthenticatedAppIndexRoute
+  '/api/public/staff/bills': typeof ApiPublicStaffBillsRoute
+  '/api/public/staff/floor': typeof ApiPublicStaffFloorRoute
+  '/api/public/staff/manual-orders': typeof ApiPublicStaffManualOrdersRoute
+  '/api/public/staff/me': typeof ApiPublicStaffMeRoute
+  '/api/public/staff/menu': typeof ApiPublicStaffMenuRoute
+  '/api/public/staff/order-items': typeof ApiPublicStaffOrderItemsRoute
+  '/api/public/staff/orders': typeof ApiPublicStaffOrdersRoute
+  '/api/public/staff/overview': typeof ApiPublicStaffOverviewRoute
+  '/api/public/staff/requests': typeof ApiPublicStaffRequestsRoute
+  '/api/public/staff/tables': typeof ApiPublicStaffTablesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -122,7 +201,18 @@ export interface FileRoutesByTo {
   '/app/staff': typeof AuthenticatedAppStaffRoute
   '/app/tables': typeof AuthenticatedAppTablesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/menu/$slug/$token': typeof MenuSlugTokenRoute
   '/app': typeof AuthenticatedAppIndexRoute
+  '/api/public/staff/bills': typeof ApiPublicStaffBillsRoute
+  '/api/public/staff/floor': typeof ApiPublicStaffFloorRoute
+  '/api/public/staff/manual-orders': typeof ApiPublicStaffManualOrdersRoute
+  '/api/public/staff/me': typeof ApiPublicStaffMeRoute
+  '/api/public/staff/menu': typeof ApiPublicStaffMenuRoute
+  '/api/public/staff/order-items': typeof ApiPublicStaffOrderItemsRoute
+  '/api/public/staff/orders': typeof ApiPublicStaffOrdersRoute
+  '/api/public/staff/overview': typeof ApiPublicStaffOverviewRoute
+  '/api/public/staff/requests': typeof ApiPublicStaffRequestsRoute
+  '/api/public/staff/tables': typeof ApiPublicStaffTablesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -139,7 +229,18 @@ export interface FileRoutesById {
   '/_authenticated/app/staff': typeof AuthenticatedAppStaffRoute
   '/_authenticated/app/tables': typeof AuthenticatedAppTablesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/menu/$slug/$token': typeof MenuSlugTokenRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
+  '/api/public/staff/bills': typeof ApiPublicStaffBillsRoute
+  '/api/public/staff/floor': typeof ApiPublicStaffFloorRoute
+  '/api/public/staff/manual-orders': typeof ApiPublicStaffManualOrdersRoute
+  '/api/public/staff/me': typeof ApiPublicStaffMeRoute
+  '/api/public/staff/menu': typeof ApiPublicStaffMenuRoute
+  '/api/public/staff/order-items': typeof ApiPublicStaffOrderItemsRoute
+  '/api/public/staff/orders': typeof ApiPublicStaffOrdersRoute
+  '/api/public/staff/overview': typeof ApiPublicStaffOverviewRoute
+  '/api/public/staff/requests': typeof ApiPublicStaffRequestsRoute
+  '/api/public/staff/tables': typeof ApiPublicStaffTablesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -156,7 +257,18 @@ export interface FileRouteTypes {
     | '/app/staff'
     | '/app/tables'
     | '/api/public/version'
+    | '/menu/$slug/$token'
     | '/app/'
+    | '/api/public/staff/bills'
+    | '/api/public/staff/floor'
+    | '/api/public/staff/manual-orders'
+    | '/api/public/staff/me'
+    | '/api/public/staff/menu'
+    | '/api/public/staff/order-items'
+    | '/api/public/staff/orders'
+    | '/api/public/staff/overview'
+    | '/api/public/staff/requests'
+    | '/api/public/staff/tables'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -170,7 +282,18 @@ export interface FileRouteTypes {
     | '/app/staff'
     | '/app/tables'
     | '/api/public/version'
+    | '/menu/$slug/$token'
     | '/app'
+    | '/api/public/staff/bills'
+    | '/api/public/staff/floor'
+    | '/api/public/staff/manual-orders'
+    | '/api/public/staff/me'
+    | '/api/public/staff/menu'
+    | '/api/public/staff/order-items'
+    | '/api/public/staff/orders'
+    | '/api/public/staff/overview'
+    | '/api/public/staff/requests'
+    | '/api/public/staff/tables'
   id:
     | '__root__'
     | '/'
@@ -186,7 +309,18 @@ export interface FileRouteTypes {
     | '/_authenticated/app/staff'
     | '/_authenticated/app/tables'
     | '/api/public/version'
+    | '/menu/$slug/$token'
     | '/_authenticated/app/'
+    | '/api/public/staff/bills'
+    | '/api/public/staff/floor'
+    | '/api/public/staff/manual-orders'
+    | '/api/public/staff/me'
+    | '/api/public/staff/menu'
+    | '/api/public/staff/order-items'
+    | '/api/public/staff/orders'
+    | '/api/public/staff/overview'
+    | '/api/public/staff/requests'
+    | '/api/public/staff/tables'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -195,6 +329,17 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  MenuSlugTokenRoute: typeof MenuSlugTokenRoute
+  ApiPublicStaffBillsRoute: typeof ApiPublicStaffBillsRoute
+  ApiPublicStaffFloorRoute: typeof ApiPublicStaffFloorRoute
+  ApiPublicStaffManualOrdersRoute: typeof ApiPublicStaffManualOrdersRoute
+  ApiPublicStaffMeRoute: typeof ApiPublicStaffMeRoute
+  ApiPublicStaffMenuRoute: typeof ApiPublicStaffMenuRoute
+  ApiPublicStaffOrderItemsRoute: typeof ApiPublicStaffOrderItemsRoute
+  ApiPublicStaffOrdersRoute: typeof ApiPublicStaffOrdersRoute
+  ApiPublicStaffOverviewRoute: typeof ApiPublicStaffOverviewRoute
+  ApiPublicStaffRequestsRoute: typeof ApiPublicStaffRequestsRoute
+  ApiPublicStaffTablesRoute: typeof ApiPublicStaffTablesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -297,6 +442,83 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/menu/$slug/$token': {
+      id: '/menu/$slug/$token'
+      path: '/menu/$slug/$token'
+      fullPath: '/menu/$slug/$token'
+      preLoaderRoute: typeof MenuSlugTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/staff/bills': {
+      id: '/api/public/staff/bills'
+      path: '/api/public/staff/bills'
+      fullPath: '/api/public/staff/bills'
+      preLoaderRoute: typeof ApiPublicStaffBillsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/staff/floor': {
+      id: '/api/public/staff/floor'
+      path: '/api/public/staff/floor'
+      fullPath: '/api/public/staff/floor'
+      preLoaderRoute: typeof ApiPublicStaffFloorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/staff/manual-orders': {
+      id: '/api/public/staff/manual-orders'
+      path: '/api/public/staff/manual-orders'
+      fullPath: '/api/public/staff/manual-orders'
+      preLoaderRoute: typeof ApiPublicStaffManualOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/staff/me': {
+      id: '/api/public/staff/me'
+      path: '/api/public/staff/me'
+      fullPath: '/api/public/staff/me'
+      preLoaderRoute: typeof ApiPublicStaffMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/staff/menu': {
+      id: '/api/public/staff/menu'
+      path: '/api/public/staff/menu'
+      fullPath: '/api/public/staff/menu'
+      preLoaderRoute: typeof ApiPublicStaffMenuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/staff/order-items': {
+      id: '/api/public/staff/order-items'
+      path: '/api/public/staff/order-items'
+      fullPath: '/api/public/staff/order-items'
+      preLoaderRoute: typeof ApiPublicStaffOrderItemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/staff/orders': {
+      id: '/api/public/staff/orders'
+      path: '/api/public/staff/orders'
+      fullPath: '/api/public/staff/orders'
+      preLoaderRoute: typeof ApiPublicStaffOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/staff/overview': {
+      id: '/api/public/staff/overview'
+      path: '/api/public/staff/overview'
+      fullPath: '/api/public/staff/overview'
+      preLoaderRoute: typeof ApiPublicStaffOverviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/staff/requests': {
+      id: '/api/public/staff/requests'
+      path: '/api/public/staff/requests'
+      fullPath: '/api/public/staff/requests'
+      preLoaderRoute: typeof ApiPublicStaffRequestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/staff/tables': {
+      id: '/api/public/staff/tables'
+      path: '/api/public/staff/tables'
+      fullPath: '/api/public/staff/tables'
+      preLoaderRoute: typeof ApiPublicStaffTablesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -343,6 +565,17 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  MenuSlugTokenRoute: MenuSlugTokenRoute,
+  ApiPublicStaffBillsRoute: ApiPublicStaffBillsRoute,
+  ApiPublicStaffFloorRoute: ApiPublicStaffFloorRoute,
+  ApiPublicStaffManualOrdersRoute: ApiPublicStaffManualOrdersRoute,
+  ApiPublicStaffMeRoute: ApiPublicStaffMeRoute,
+  ApiPublicStaffMenuRoute: ApiPublicStaffMenuRoute,
+  ApiPublicStaffOrderItemsRoute: ApiPublicStaffOrderItemsRoute,
+  ApiPublicStaffOrdersRoute: ApiPublicStaffOrdersRoute,
+  ApiPublicStaffOverviewRoute: ApiPublicStaffOverviewRoute,
+  ApiPublicStaffRequestsRoute: ApiPublicStaffRequestsRoute,
+  ApiPublicStaffTablesRoute: ApiPublicStaffTablesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
