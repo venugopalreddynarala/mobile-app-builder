@@ -1,0 +1,2 @@
+create policy "restaurant media read members" on storage.objects for select to authenticated
+  using (bucket_id = 'restaurant-media' and (storage.foldername(name))[1] in (select public.my_restaurant_ids()::text));

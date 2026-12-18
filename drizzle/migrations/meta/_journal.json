@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797617353806,
+      "tag": "0000_smartqr_phase1_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797617412724,
+      "tag": "0001_restaurant_media_read",
+      "breakpoints": true
+    }
+  ]
+}
