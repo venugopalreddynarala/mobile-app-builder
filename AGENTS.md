@@ -1,3 +1,13 @@
+# SmartQR project rules
+
+- **Three surfaces, one backend.** Website (TanStack Start, `src/`) serves diners and the owner dashboard; the staff phone app is Expo (`expo/`); both use Lovable Cloud. Why: diners must order with no install, staff install one role-based app.
+- **Rules live in database functions.** Orders, status changes, table visits, bills and payments are written only through `staff_*` / `diner_*` functions; operational tables have no write policies. Why: prices, roles and allowed steps are checked in one place for every client.
+- **Diners have no account.** Diner calls go through server functions in `src/lib/diner.functions.ts`, which verify the visit's `diner_token` before using the admin client; never add anonymous table access. Why: a QR code alone must not expose a restaurant's data.
+- **Roles are per restaurant** in `restaurant_memberships`, never on `profiles`. Why: one person can work at several restaurants.
+- **Phone app data** goes only through zod operations in `src/routes/api/public/staff.*.ts` and the generated `expo/lib/api.gen.ts`. Why: installed builds depend on that contract.
+- **Money is integer paise**; format only at display. Why: no rounding drift between order, bill and payment.
+- **Client rule mirrors** (`src/lib/rules.ts`) only decide what to show; add a matching test in `src/test/` when a rule changes. `src/test/backend-rules.test.ts` runs against the demo café and needs `SMARTQR_DEMO_PASSWORD`.
+
 <!-- LOVABLE:BEGIN -->
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
