@@ -12,6 +12,8 @@
 - [ ] Check the staff app on a real iPhone and Android phone (so far checked in Quick view only)
 - [ ] Phone app account deletion screen, needed before App Store submission (waits on store submission)
 
+- [ ] Online payment for diners with Razorpay; after paying, the diner shows a 4-digit code that the cashier or owner enters to close the bill (waits on the Razorpay account being connected)
+
 ## Later
-- Phase 2: Razorpay online payment (needs the owner's Razorpay test keys), sales charts and reports, feedback, multiple branches, GST invoices and kitchen tickets, coupons, split bills, push notifications, instant (not polled) updates for diners and the phone app
+- Phase 2: sales charts and reports, feedback, multiple branches, GST invoices and kitchen tickets, coupons, split bills, push notifications, instant (not polled) updates for diners and the phone app
 - Phase 3: AI recommendations and assistant, inventory, subscriptions and platform-owner dashboard, loyalty, store submission
