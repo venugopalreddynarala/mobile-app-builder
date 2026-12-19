@@ -1,0 +1,56 @@
+SmartQR – Intelligent Restaurant
+Copyright (c) 2026 Venu Gopal Reddy Narala. All rights reserved.
+
+PROPRIETARY SOFTWARE LICENSE
+
+This repository is published so that it can be viewed. It is NOT open source.
+
+1. Ownership
+   All source code, database designs, screen designs, text, images, logos,
+   documentation and other materials in this repository ("the Software") are
+   the exclusive property of the copyright holder named above.
+
+2. No licence granted
+   No licence or other right is granted to any person, by implication or
+   otherwise, except the limited permission in section 3.
+
+3. Permitted use
+   You may view the Software on the hosting platform where the copyright
+   holder has published it, for the sole purpose of reading and evaluating it,
+   and you may use the platform features that the platform's own terms of
+   service require every public repository to allow.
+
+4. Prohibited use
+   Without prior written permission from the copyright holder you may not:
+   a. copy, download for reuse, or reproduce the Software or any part of it;
+   b. modify, adapt, translate or create derivative works from it;
+   c. distribute, publish, sublicense, sell, rent or lease it;
+   d. run, deploy or host it, or any part of it, for any commercial or
+      non-commercial product or service;
+   e. use it, or any part of it, to build a competing or similar product;
+   f. use it to train, fine-tune or evaluate machine-learning models;
+   g. remove or alter this notice or any other copyright notice.
+
+5. Names and brand
+   "SmartQR", the SmartQR logo and the related visual identity may not be used
+   without prior written permission.
+
+6. Contributions
+   Unsolicited contributions are not accepted. Anything you submit to this
+   repository is assigned to the copyright holder.
+
+7. Third-party components
+   Open-source packages the Software depends on remain under their own
+   licences, which are not affected by this notice.
+
+8. No warranty
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM,
+   DAMAGES OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+
+9. Termination
+   Any use outside section 3 ends your permission immediately and may be
+   pursued under applicable copyright law.
+
+For permission requests, contact the copyright holder through the repository
+owner's profile.
