@@ -13,7 +13,8 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "gen:api": "bun scripts/gen-api.ts"
+    "gen:api": "bun scripts/gen-api.ts",
+    "check:secrets": "bun scripts/check-secrets.ts"
   },
   "overrides": {
     "rolldown": "1.2.1",

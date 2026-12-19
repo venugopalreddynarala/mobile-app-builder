@@ -1,0 +1,9 @@
+#!/bin/sh
+# Blocks a push when the code holds API keys or other secrets.
+# Turn it on once per computer with: git config core.hooksPath .githooks
+if ! command -v bun >/dev/null 2>&1; then
+  echo "Secrets check needs bun (https://bun.sh). Push stopped." >&2
+  exit 1
+fi
+cd "$(git rev-parse --show-toplevel)" || exit 1
+exec bun scripts/check-secrets.ts

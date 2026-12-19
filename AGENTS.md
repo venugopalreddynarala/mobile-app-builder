@@ -7,6 +7,7 @@
 - **Phone app data** goes only through zod operations in `src/routes/api/public/staff.*.ts` and the generated `expo/lib/api.gen.ts`. Why: installed builds depend on that contract.
 - **Money is integer paise**; format only at display. Why: no rounding drift between order, bill and payment.
 - **Client rule mirrors** (`src/lib/rules.ts`) only decide what to show; add a matching test in `src/test/` when a rule changes. `src/test/backend-rules.test.ts` runs against the demo café and needs `SMARTQR_DEMO_PASSWORD`.
+- **Secrets check before every commit.** Run `bun run check:secrets` and fix what it reports before `git commit`; `.githooks/pre-push` and the GitHub workflow run the same script. Why: no key or password may reach the repository.
 
 <!-- LOVABLE:BEGIN -->
 > [!IMPORTANT]

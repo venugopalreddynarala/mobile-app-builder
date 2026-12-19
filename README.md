@@ -217,6 +217,20 @@ bun run test
 - `src/test/rules.test.ts` – totals and tax, order steps, role rights, messages
 - `src/test/backend-rules.test.ts` – runs the real backend rules against a demo restaurant. It is skipped unless `SMARTQR_DEMO_PASSWORD` is set; `SMARTQR_TEST_TABLE` chooses the table it uses
 
+### Secrets check
+
+```sh
+bun run check:secrets
+```
+
+Scans every tracked file for API keys, tokens, passwords, private keys and key files, and fails if it finds one. It reports the file, the line and the kind of secret, never the value. It runs in three places:
+
+- before each change is saved from the Lovable editor
+- as a pre-push hook on a local computer — turn it on once with `git config core.hooksPath .githooks`
+- on GitHub after every push (`.github/workflows/secrets-check.yml`)
+
+A line that only looks like a secret can be accepted with the comment `secrets-check: allow`.
+
 ## Roadmap
 
 - **Done** – diner ordering, owner dashboard, role-based staff app, counter billing, demo online payment with code check
