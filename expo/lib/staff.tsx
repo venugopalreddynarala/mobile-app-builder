@@ -53,7 +53,11 @@ export function formatINR(paise: number): string {
 
 export function errorText(error: unknown, fallback: string): string {
   if (error instanceof BackendUnavailableError) return "The restaurant's data can't be reached from here right now.";
-  if (error instanceof ApiError && error.status >= 400 && error.status < 500 && error.status !== 401 && error.message) return error.message;
+  // The backend answers a broken rule with a full sentence written for staff; anything else gets the screen's own wording.
+  if (error instanceof ApiError && error.status >= 400 && error.status < 500 && error.status !== 401) {
+    const sentence = (error.body as { error?: unknown } | null)?.error;
+    if (typeof sentence === "string" && sentence.trim().endsWith(".")) return sentence;
+  }
   return fallback;
 }
 

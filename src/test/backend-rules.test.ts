@@ -14,6 +14,8 @@ const ready = Boolean(url && serviceKey && publicKey && password);
 const RESTAURANT = "11111111-1111-4111-8111-111111111111";
 const CAPPUCCINO = "44444444-0000-4000-8000-000000000001";
 const PIZZA = "44444444-0000-4000-8000-000000000006";
+// A free table of the demo café; set SMARTQR_TEST_TABLE when T6 is in use.
+const TABLE = process.env["SMARTQR_TEST_TABLE"] ?? "T6";
 const BROWNIE = "44444444-0000-4000-8000-000000000009";
 type Client = SupabaseClient<Database>;
 
@@ -38,11 +40,11 @@ describe.skipIf(!ready)("restaurant rules in the database", { timeout: 60_000 },
       if (error) throw error;
       staff[role] = c;
     }
-    const table = await admin.from("dining_tables").select("id, pin").eq("restaurant_id", RESTAURANT).eq("label", "T6").single();
+    const table = await admin.from("dining_tables").select("id, pin").eq("restaurant_id", RESTAURANT).eq("label", TABLE).single();
     tableId = table.data!.id;
     pin = table.data!.pin;
     const open = await admin.from("table_sessions").select("id").eq("table_id", tableId).eq("status", "open");
-    expect(open.data, "table T6 must be free before the test").toHaveLength(0);
+    expect(open.data, `table ${TABLE} must be free before the test`).toHaveLength(0);
     const qr = await admin.from("qr_tokens").select("token").eq("table_id", tableId).eq("active", true).single();
     token = qr.data!.token;
   }, 60_000);
@@ -123,6 +125,19 @@ describe.skipIf(!ready)("restaurant rules in the database", { timeout: 60_000 },
     expect((await staff["waiter"]!.rpc("staff_update_order_status", { p_order: orderId, p_status: "served" })).error).toBeNull();
     const direct = await staff["waiter"]!.from("orders").update({ status: "placed" }).eq("id", orderId).select("id");
     expect(direct.data ?? []).toHaveLength(0);
+  });
+
+  it("lets staff carry on with a visit that ran past its 8-hour limit", async () => {
+    await admin.from("table_sessions").update({ expires_at: new Date(Date.now() - 60_000).toISOString() }).eq("id", sessionId);
+    const items = [{ menu_item_id: BROWNIE, variant_id: null, addon_ids: [], quantity: 1, instructions: "" }];
+    const diner = await admin.rpc("diner_place_order", { p_session: sessionId, p_items: items, p_key: `${key}-late` });
+    expect(diner.error?.message).toBe("SESSION_CLOSED");
+
+    const reopened = await staff["waiter"]!.rpc("staff_open_table", { p_table: tableId });
+    expect(reopened.error).toBeNull();
+    expect(reopened.data).toBe(sessionId);
+    const visit = await admin.from("table_sessions").select("expires_at").eq("id", sessionId).single();
+    expect(new Date(visit.data!.expires_at).getTime()).toBeGreaterThan(Date.now() + 7 * 3_600_000);
   });
 
   it("lets only a cashier, manager or owner record a counter payment", async () => {
