@@ -56,7 +56,7 @@ async function verify(sessionId: string, dinerToken: string) {
 export async function fetchSessionState(sessionId: string, dinerToken: string) {
   const session = await verify(sessionId, dinerToken);
   const rid = session.restaurant_id;
-  const [restaurant, table, categories, items, orders, requests, bill] = await Promise.all([
+  const [restaurant, table, categories, items, orders, requests, bill, online] = await Promise.all([
     supabaseAdmin.from("restaurants").select("name, logo_url, address, phone, gstin, tax_rate").eq("id", rid).single(),
     supabaseAdmin.from("dining_tables").select("label").eq("id", session.table_id).single(),
     supabaseAdmin.from("menu_categories").select("id, name, sort_order").eq("restaurant_id", rid).order("sort_order"),
@@ -76,11 +76,13 @@ export async function fetchSessionState(sessionId: string, dinerToken: string) {
     supabaseAdmin.from("service_requests").select("id, type, status").eq("session_id", sessionId).neq("status", "completed"),
     supabaseAdmin
       .from("bills")
-      .select("bill_number, status, subtotal_paise, tax_rate, tax_paise, total_paise, paid_at, items:bill_items(id, name, quantity, line_total_paise), payments(method)")
+      .select("bill_number, status, subtotal_paise, tax_rate, tax_paise, total_paise, paid_at, online_channel, items:bill_items(id, name, quantity, line_total_paise), payments(method)")
       .eq("session_id", sessionId)
       .maybeSingle(),
+    // The code is shown only to the diner who holds this visit's token.
+    supabaseAdmin.from("online_payments").select("code, channel, status").eq("session_id", sessionId).maybeSingle(),
   ]);
-  for (const r of [restaurant, table, categories, items, orders, requests, bill]) code(r.error);
+  for (const r of [restaurant, table, categories, items, orders, requests, bill, online]) code(r.error);
   const open = session.status === "open" && new Date(session.expires_at).getTime() > Date.now();
   return {
     open,
@@ -135,6 +137,8 @@ export async function fetchSessionState(sessionId: string, dinerToken: string) {
           totalPaise: bill.data.total_paise,
           paidAt: bill.data.paid_at,
           method: bill.data.payments[0]?.method ?? null,
+          channel: bill.data.online_channel,
+          onlineCode: online.data?.status === "awaiting" ? online.data.code : null,
           items: bill.data.items.map((b) => ({ id: b.id, name: b.name, quantity: b.quantity, lineTotalPaise: b.line_total_paise })),
         }
       : null,
@@ -166,4 +170,13 @@ export async function createRequest(sessionId: string, dinerToken: string, type:
   const { error } = await supabaseAdmin.rpc("diner_create_request", { p_session: sessionId, p_type: type });
   code(error);
   return {};
+}
+
+export async function payOnline(sessionId: string, dinerToken: string, channel: string) {
+  await verify(sessionId, dinerToken);
+  // Demo payment: no payment provider is called and no money moves. The bill stays unpaid
+  // until a cashier, manager or owner enters the code returned here.
+  const { data, error } = await supabaseAdmin.rpc("diner_pay_online", { p_session: sessionId, p_channel: channel });
+  code(error);
+  return { code: data as string };
 }

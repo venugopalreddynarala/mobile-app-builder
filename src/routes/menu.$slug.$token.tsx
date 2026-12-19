@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { BellRing, Check, Download, GlassWater, Minus, Plus, ReceiptText, Search, ShoppingBag } from "lucide-react";
+import { BellRing, Check, Download, ShieldCheck, Smartphone, GlassWater, Minus, Plus, ReceiptText, Search, ShoppingBag } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -14,10 +14,10 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { getDinerState, getTableInfo, joinTable, placeDinerOrder, requestService } from "@/lib/diner.functions";
+import { getDinerState, getTableInfo, joinTable, payDinerOnline, placeDinerOrder, requestService } from "@/lib/diner.functions";
 import { downloadBlob } from "@/lib/download";
 import { friendlyError } from "@/lib/errors";
-import { ORDER_STATUS_LABEL, computeTotals, formatINR, type OrderStatus } from "@/lib/rules";
+import { ACTIVE_ORDER_STATUSES, ONLINE_CHANNELS, ORDER_STATUS_LABEL, computeTotals, formatINR, onlineChannelLabel, paidHow, type OnlineChannel, type OrderStatus } from "@/lib/rules";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/menu/$slug/$token")({
@@ -180,6 +180,9 @@ function Ordering({ saved, onEnded }: { saved: Saved; onEnded: () => void }) {
   const fetchState = useServerFn(getDinerState);
   const place = useServerFn(placeDinerOrder);
   const request = useServerFn(requestService);
+  const payOnline = useServerFn(payDinerOnline);
+  const [payOpen, setPayOpen] = useState(false);
+  const [channel, setChannel] = useState<OnlineChannel>("upi");
   const [tab, setTab] = useState<"menu" | "orders" | "bill">("menu");
   const [category, setCategory] = useState<string>("all");
   const [search, setSearch] = useState("");
@@ -264,6 +267,19 @@ function Ordering({ saved, onEnded }: { saved: Saved; onEnded: () => void }) {
     onSettled: () => queryClient.invalidateQueries({ queryKey }),
   });
 
+  const payMutation = useMutation({
+    mutationFn: async () => {
+      const result = await payOnline({ data: { ...saved, channel } });
+      if (!result.ok) throw new Error(result.code);
+    },
+    onSuccess: () => {
+      setPayOpen(false);
+      toast.success("Payment received. Show your code to the cashier.");
+    },
+    onError: (error) => toast.error(friendlyError(error)),
+    onSettled: () => queryClient.invalidateQueries({ queryKey }),
+  });
+
   if (!data) {
     if (state.isError && !ended) return <Problem title="We couldn't load the menu" text="Check your connection. We'll keep trying." />;
     return (
@@ -278,6 +294,7 @@ function Ordering({ saved, onEnded }: { saved: Saved; onEnded: () => void }) {
   }
 
   if (!data.open && data.bill?.status === "paid") return <Receipt data={data} />;
+  const canPayOnline = !data.orders.some((o) => ACTIVE_ORDER_STATUSES.includes(o.status));
 
   function addLine(item: Item, variantId: string | null, addonIds: string[], quantity: number, instructions: string) {
     const variant = item.variants.find((v) => v.id === variantId) ?? null;
@@ -495,12 +512,61 @@ function Ordering({ saved, onEnded }: { saved: Saved; onEnded: () => void }) {
             <section className="rounded-xl border bg-card p-4">
               <h2 className="text-lg font-bold">Bill #{data.bill.billNumber}</h2>
               <BillLines bill={data.bill} />
-              <Button className="mt-4 h-12 w-full text-base" disabled={pending("bill") || requestMutation.isPending} onClick={() => requestMutation.mutate("bill")}>
-                <ReceiptText /> {pending("bill") ? "Bill requested" : "Request the bill"}
-              </Button>
-              <p className="mt-3 text-center text-sm text-muted-foreground">Pay by cash or card at the counter. Your receipt appears here once you&apos;ve paid.</p>
+              {data.bill.onlineCode ? (
+                <div className="mt-4 rounded-xl border border-success/40 bg-success/10 p-4 text-center" role="status">
+                  <ShieldCheck className="mx-auto size-7 text-success" />
+                  <p className="mt-2 font-semibold">
+                    Paid online by {onlineChannelLabel(data.bill.channel)} · {formatINR(data.bill.totalPaise)}
+                  </p>
+                  <p className="mt-1 text-sm text-muted-foreground">Show this code to the cashier to finish.</p>
+                  <p className="mt-3 font-display text-5xl font-bold tracking-[0.3em] tabular-nums" aria-label={`Payment code ${data.bill.onlineCode.split("").join(" ")}`}>
+                    {data.bill.onlineCode}
+                  </p>
+                  <p className="mt-3 text-xs text-muted-foreground">Demo payment: no money was taken.</p>
+                </div>
+              ) : (
+                <>
+                  <Button className="mt-4 h-12 w-full text-base" disabled={!canPayOnline} onClick={() => setPayOpen(true)}>
+                    <Smartphone /> Pay online
+                  </Button>
+                  {!canPayOnline ? <p className="mt-2 text-center text-sm text-muted-foreground">You can pay online once all your orders are served.</p> : null}
+                  <Button
+                    variant="outline"
+                    className="mt-3 h-12 w-full text-base"
+                    disabled={pending("bill") || requestMutation.isPending}
+                    onClick={() => requestMutation.mutate("bill")}
+                  >
+                    <ReceiptText /> {pending("bill") ? "Bill requested" : "Request the bill"}
+                  </Button>
+                  <p className="mt-3 text-center text-sm text-muted-foreground">Or pay by cash or card at the counter. Your receipt appears here once you&apos;ve paid.</p>
+                </>
+              )}
             </section>
           )}
+          <Drawer open={payOpen} onOpenChange={setPayOpen}>
+            <DrawerContent>
+              <DrawerHeader>
+                <DrawerTitle>Pay {data.bill ? formatINR(data.bill.totalPaise) : ""} online</DrawerTitle>
+                <DrawerDescription>Demo payment: no money is taken. You&apos;ll get a code to show the cashier.</DrawerDescription>
+              </DrawerHeader>
+              <RadioGroup value={channel} onValueChange={(value) => setChannel(value as OnlineChannel)} className="gap-2 px-4" aria-label="Payment method">
+                {ONLINE_CHANNELS.map((option) => (
+                  <Label key={option.id} htmlFor={`pay-${option.id}`} className="flex min-h-12 items-center gap-3 rounded-lg border px-4 text-base has-data-[state=checked]:border-primary has-data-[state=checked]:bg-accent">
+                    <RadioGroupItem id={`pay-${option.id}`} value={option.id} />
+                    {option.label}
+                  </Label>
+                ))}
+              </RadioGroup>
+              <DrawerFooter>
+                <Button className="h-12 text-base" disabled={payMutation.isPending} onClick={() => payMutation.mutate()}>
+                  {payMutation.isPending ? "Paying…" : `Pay ${data.bill ? formatINR(data.bill.totalPaise) : ""}`}
+                </Button>
+                <Button variant="outline" className="h-12 text-base" onClick={() => setPayOpen(false)}>
+                  Not now
+                </Button>
+              </DrawerFooter>
+            </DrawerContent>
+          </Drawer>
         </main>
       ) : null}
 
@@ -741,7 +807,7 @@ function Receipt({ data }: { data: State }) {
     y += 6;
     doc.setFont("helvetica", "bold").setFontSize(10).text("Total paid", 5, y).text(rs(bill.totalPaise), 75, y, { align: "right" });
     y += 6;
-    doc.setFont("helvetica", "normal").setFontSize(8).text(`Paid by ${bill.method === "card" ? "card" : "cash"} at the counter`, 5, y);
+    doc.setFont("helvetica", "normal").setFontSize(8).text(`Paid ${paidHow(bill.method, bill.channel)}`, 5, y);
     downloadBlob(doc.output("blob"), `receipt-${bill.billNumber}.pdf`);
   }
 
@@ -756,7 +822,7 @@ function Receipt({ data }: { data: State }) {
           {data.restaurant.name} · Table {data.tableLabel}
         </p>
         <p className="mt-1 text-center text-sm text-muted-foreground">
-          Receipt #{bill.billNumber} · {paidAt} · {bill.method === "card" ? "Card" : "Cash"}
+          Receipt #{bill.billNumber} · {paidAt} · Paid {paidHow(bill.method, bill.channel)}
         </p>
         <BillLines bill={bill} />
         <Button className="mt-5 h-12 w-full text-base" onClick={() => void download()}>

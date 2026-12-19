@@ -29,6 +29,7 @@ import { Route as ApiPublicStaffFloorRouteImport } from './routes/api/public/sta
 import { Route as ApiPublicStaffManualOrdersRouteImport } from './routes/api/public/staff.manual-orders'
 import { Route as ApiPublicStaffMeRouteImport } from './routes/api/public/staff.me'
 import { Route as ApiPublicStaffMenuRouteImport } from './routes/api/public/staff.menu'
+import { Route as ApiPublicStaffOnlinePaymentsRouteImport } from './routes/api/public/staff.online-payments'
 import { Route as ApiPublicStaffOrderItemsRouteImport } from './routes/api/public/staff.order-items'
 import { Route as ApiPublicStaffOrdersRouteImport } from './routes/api/public/staff.orders'
 import { Route as ApiPublicStaffOverviewRouteImport } from './routes/api/public/staff.overview'
@@ -136,6 +137,12 @@ const ApiPublicStaffMenuRoute = ApiPublicStaffMenuRouteImport.update({
   path: '/api/public/staff/menu',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicStaffOnlinePaymentsRoute =
+  ApiPublicStaffOnlinePaymentsRouteImport.update({
+    id: '/api/public/staff/online-payments',
+    path: '/api/public/staff/online-payments',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicStaffOrderItemsRoute =
   ApiPublicStaffOrderItemsRouteImport.update({
     id: '/api/public/staff/order-items',
@@ -183,6 +190,7 @@ export interface FileRoutesByFullPath {
   '/api/public/staff/manual-orders': typeof ApiPublicStaffManualOrdersRoute
   '/api/public/staff/me': typeof ApiPublicStaffMeRoute
   '/api/public/staff/menu': typeof ApiPublicStaffMenuRoute
+  '/api/public/staff/online-payments': typeof ApiPublicStaffOnlinePaymentsRoute
   '/api/public/staff/order-items': typeof ApiPublicStaffOrderItemsRoute
   '/api/public/staff/orders': typeof ApiPublicStaffOrdersRoute
   '/api/public/staff/overview': typeof ApiPublicStaffOverviewRoute
@@ -208,6 +216,7 @@ export interface FileRoutesByTo {
   '/api/public/staff/manual-orders': typeof ApiPublicStaffManualOrdersRoute
   '/api/public/staff/me': typeof ApiPublicStaffMeRoute
   '/api/public/staff/menu': typeof ApiPublicStaffMenuRoute
+  '/api/public/staff/online-payments': typeof ApiPublicStaffOnlinePaymentsRoute
   '/api/public/staff/order-items': typeof ApiPublicStaffOrderItemsRoute
   '/api/public/staff/orders': typeof ApiPublicStaffOrdersRoute
   '/api/public/staff/overview': typeof ApiPublicStaffOverviewRoute
@@ -236,6 +245,7 @@ export interface FileRoutesById {
   '/api/public/staff/manual-orders': typeof ApiPublicStaffManualOrdersRoute
   '/api/public/staff/me': typeof ApiPublicStaffMeRoute
   '/api/public/staff/menu': typeof ApiPublicStaffMenuRoute
+  '/api/public/staff/online-payments': typeof ApiPublicStaffOnlinePaymentsRoute
   '/api/public/staff/order-items': typeof ApiPublicStaffOrderItemsRoute
   '/api/public/staff/orders': typeof ApiPublicStaffOrdersRoute
   '/api/public/staff/overview': typeof ApiPublicStaffOverviewRoute
@@ -264,6 +274,7 @@ export interface FileRouteTypes {
     | '/api/public/staff/manual-orders'
     | '/api/public/staff/me'
     | '/api/public/staff/menu'
+    | '/api/public/staff/online-payments'
     | '/api/public/staff/order-items'
     | '/api/public/staff/orders'
     | '/api/public/staff/overview'
@@ -289,6 +300,7 @@ export interface FileRouteTypes {
     | '/api/public/staff/manual-orders'
     | '/api/public/staff/me'
     | '/api/public/staff/menu'
+    | '/api/public/staff/online-payments'
     | '/api/public/staff/order-items'
     | '/api/public/staff/orders'
     | '/api/public/staff/overview'
@@ -316,6 +328,7 @@ export interface FileRouteTypes {
     | '/api/public/staff/manual-orders'
     | '/api/public/staff/me'
     | '/api/public/staff/menu'
+    | '/api/public/staff/online-payments'
     | '/api/public/staff/order-items'
     | '/api/public/staff/orders'
     | '/api/public/staff/overview'
@@ -335,6 +348,7 @@ export interface RootRouteChildren {
   ApiPublicStaffManualOrdersRoute: typeof ApiPublicStaffManualOrdersRoute
   ApiPublicStaffMeRoute: typeof ApiPublicStaffMeRoute
   ApiPublicStaffMenuRoute: typeof ApiPublicStaffMenuRoute
+  ApiPublicStaffOnlinePaymentsRoute: typeof ApiPublicStaffOnlinePaymentsRoute
   ApiPublicStaffOrderItemsRoute: typeof ApiPublicStaffOrderItemsRoute
   ApiPublicStaffOrdersRoute: typeof ApiPublicStaffOrdersRoute
   ApiPublicStaffOverviewRoute: typeof ApiPublicStaffOverviewRoute
@@ -484,6 +498,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicStaffMenuRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/staff/online-payments': {
+      id: '/api/public/staff/online-payments'
+      path: '/api/public/staff/online-payments'
+      fullPath: '/api/public/staff/online-payments'
+      preLoaderRoute: typeof ApiPublicStaffOnlinePaymentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/staff/order-items': {
       id: '/api/public/staff/order-items'
       path: '/api/public/staff/order-items'
@@ -571,6 +592,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicStaffManualOrdersRoute: ApiPublicStaffManualOrdersRoute,
   ApiPublicStaffMeRoute: ApiPublicStaffMeRoute,
   ApiPublicStaffMenuRoute: ApiPublicStaffMenuRoute,
+  ApiPublicStaffOnlinePaymentsRoute: ApiPublicStaffOnlinePaymentsRoute,
   ApiPublicStaffOrderItemsRoute: ApiPublicStaffOrderItemsRoute,
   ApiPublicStaffOrdersRoute: ApiPublicStaffOrdersRoute,
   ApiPublicStaffOverviewRoute: ApiPublicStaffOverviewRoute,

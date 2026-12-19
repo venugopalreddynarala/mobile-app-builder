@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { FlatList, Pressable, View } from "react-native";
+import { FlatList, KeyboardAvoidingView, Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { listBills, recordPayment, type ListBillsOutput } from "@/lib/api.gen";
+import { listBills, recordPayment, verifyOnlinePayment, type ListBillsOutput } from "@/lib/api.gen";
 import { success } from "@/lib/haptics";
 import { can, errorText, formatINR, useLive, type Restaurant } from "@/lib/staff";
 
@@ -19,6 +20,7 @@ export function BillsSection({ restaurant }: { restaurant: Restaurant }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<{ id: string; method: "cash" | "card" } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [code, setCode] = useState("");
   const canPay = can(restaurant.role, "pay");
 
   if (!data) return error ? <Problem text={errorText(error, "We couldn't load the bills.")} onRetry={() => void refresh()} /> : <Skeletons />;
@@ -40,8 +42,30 @@ export function BillsSection({ restaurant }: { restaurant: Restaurant }) {
     }
   }
 
+  async function verify(bill: Bill) {
+    setBusy(true);
+    try {
+      await verifyOnlinePayment({ billId: bill.id, code });
+      success();
+      setCode("");
+      toast.show({ message: `Table ${bill.tableLabel} online payment verified` });
+    } catch (e) {
+      toast.show({ message: errorText(e, "The code wasn't checked. Try again.") });
+    } finally {
+      setBusy(false);
+      await refresh();
+    }
+  }
+
+  const channelLabel = (channel: string | null) =>
+    channel === "upi" ? "UPI" : channel === "card" ? "card" : channel === "netbanking" ? "net banking" : channel === "wallet" ? "wallet" : "online";
+  const paidLabel = (bill: Bill) =>
+    bill.paymentMethod === "cash" ? "Paid in cash" : bill.paymentMethod === "card" ? "Paid by card" : bill.paymentMethod === "online" ? `Paid online (${channelLabel(bill.onlineChannel)})` : "Paid";
+
   return (
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
     <FlatList
+      keyboardShouldPersistTaps="handled"
       data={bills}
       keyExtractor={(b) => b.id}
       contentContainerStyle={{ paddingTop: 12, paddingBottom: insets.bottom + 32 }}
@@ -56,12 +80,15 @@ export function BillsSection({ restaurant }: { restaurant: Restaurant }) {
               accessibilityRole="button"
               accessibilityLabel={`Table ${bill.tableLabel}, ${formatINR(bill.totalPaise)}, ${paid ? "paid" : "unpaid"}`}
               className="min-h-[52px] flex-row items-center gap-item active:opacity-60"
-              onPress={() => setOpenId(open ? null : bill.id)}
+              onPress={() => {
+                setCode("");
+                setOpenId(open ? null : bill.id);
+              }}
             >
               <View className="flex-1">
                 <Text className="text-[22px] font-extrabold leading-[28px] text-foreground">Table {bill.tableLabel}</Text>
                 <Text className="text-[13px] text-muted-foreground">
-                  Bill #{bill.billNumber} · {paid ? `Paid by ${bill.paymentMethod === "card" ? "card" : "cash"}` : "Unpaid"}
+                  Bill #{bill.billNumber} · {paid ? paidLabel(bill) : bill.onlinePaidAt ? "Paid online, needs code" : "Unpaid"}
                 </Text>
               </View>
               <Text className={paid ? "text-[22px] font-bold text-muted-foreground" : "text-[22px] font-bold text-foreground"} style={{ fontVariant: ["tabular-nums"] }}>
@@ -88,7 +115,26 @@ export function BillsSection({ restaurant }: { restaurant: Restaurant }) {
                   <Text className="flex-1 text-[15px] text-muted-foreground">Tax ({bill.taxRate}%)</Text>
                   <Text className="text-[15px] text-foreground">{formatINR(bill.taxPaise)}</Text>
                 </View>
-                {paid ? null : !canPay ? (
+                {paid ? null : bill.onlinePaidAt ? (
+                  canPay ? (
+                    <View className="mt-item gap-stack">
+                      <Text className="text-[15px] font-semibold text-foreground">Diner paid online by {channelLabel(bill.onlineChannel)}</Text>
+                      <Text className="text-[13px] text-muted-foreground">Enter the 4-digit code on the diner&apos;s phone to close the bill.</Text>
+                      <Input
+                        accessibilityLabel="Diner's 4-digit code"
+                        keyboardType="number-pad"
+                        maxLength={4}
+                        value={code}
+                        onChangeText={(text) => setCode(text.replace(/\D/g, ""))}
+                        placeholder="0000"
+                        className="min-h-[52px] text-center text-[22px] font-bold"
+                      />
+                      <ActionButton label={busy ? "Checking…" : "Verify and close bill"} disabled={busy || code.length !== 4} onPress={() => void verify(bill)} />
+                    </View>
+                  ) : (
+                    <Text className="mt-item text-[13px] text-muted-foreground">Only a cashier, manager or owner can verify the diner&apos;s code.</Text>
+                  )
+                ) : !canPay ? (
                   <Text className="mt-item text-[13px] text-muted-foreground">Only a cashier, manager or owner can record a payment.</Text>
                 ) : asking ? (
                   <View className="mt-item gap-stack">
@@ -107,5 +153,6 @@ export function BillsSection({ restaurant }: { restaurant: Restaurant }) {
         );
       }}
     />
+    </KeyboardAvoidingView>
   );
 }

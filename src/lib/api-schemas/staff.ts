@@ -69,7 +69,10 @@ export const Bill = z.object({
   taxPaise: z.number(),
   totalPaise: z.number(),
   paidAt: Timestamp.nullable(),
-  paymentMethod: z.enum(["cash", "card"]).nullable(),
+  paymentMethod: z.enum(["cash", "card", "online"]).nullable(),
+  // Set once the diner has paid online; the bill stays open until staff enter the diner's code.
+  onlinePaidAt: Timestamp.nullable(),
+  onlineChannel: z.string().nullable(),
   items: z.array(z.object({ id: z.uuid(), name: z.string(), quantity: z.number(), lineTotalPaise: z.number() })),
 });
 

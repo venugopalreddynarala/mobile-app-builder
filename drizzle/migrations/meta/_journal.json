@@ -15,6 +15,13 @@
       "when": 1797617412724,
       "tag": "0001_restaurant_media_read",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797656463716,
+      "tag": "0002_online_payments_demo",
+      "breakpoints": true
     }
   ]
 }

@@ -126,7 +126,9 @@ export interface ListBillsOutput {
     taxPaise: number;
     totalPaise: number;
     paidAt: string | null;
-    paymentMethod: ("cash" | "card" | "__unknown__") | null;
+    paymentMethod: ("cash" | "card" | "online" | "__unknown__") | null;
+    onlinePaidAt: string | null;
+    onlineChannel: string | null;
     items: {
       id: string;
       name: string;
@@ -136,7 +138,7 @@ export interface ListBillsOutput {
   }[];
 }
 export function listBills(input: ListBillsInput): Promise<ListBillsOutput> {
-  return api.get<ListBillsOutput>(`/api/public/staff/bills` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"bills":{"items":{"props":{"status":{"enum":["open","paid"]},"paymentMethod":{"anyOf":{"string":{"enum":["cash","card"]}}}}}}}}) as ListBillsOutput);
+  return api.get<ListBillsOutput>(`/api/public/staff/bills` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"bills":{"items":{"props":{"status":{"enum":["open","paid"]},"paymentMethod":{"anyOf":{"string":{"enum":["cash","card","online"]}}}}}}}}) as ListBillsOutput);
 }
 
 export interface ListOrdersInput {
@@ -253,4 +255,15 @@ export interface UpdateServiceRequestOutput {
 }
 export function updateServiceRequest(input: UpdateServiceRequestInput): Promise<UpdateServiceRequestOutput> {
   return api.post<UpdateServiceRequestOutput>(`/api/public/staff/requests`, input).then((data) => _knownEnums(data, {"props":{"ok":{"enum":[true]}}}) as UpdateServiceRequestOutput);
+}
+
+export interface VerifyOnlinePaymentInput {
+  billId: string;
+  code: string;
+}
+export interface VerifyOnlinePaymentOutput {
+  ok: true | "__unknown__";
+}
+export function verifyOnlinePayment(input: VerifyOnlinePaymentInput): Promise<VerifyOnlinePaymentOutput> {
+  return api.post<VerifyOnlinePaymentOutput>(`/api/public/staff/online-payments`, input).then((data) => _knownEnums(data, {"props":{"ok":{"enum":[true]}}}) as VerifyOnlinePaymentOutput);
 }

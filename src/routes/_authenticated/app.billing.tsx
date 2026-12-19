@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Banknote, CreditCard } from "lucide-react";
+import { Banknote, CreditCard, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -17,10 +17,12 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useRestaurant } from "@/hooks/use-restaurant";
 import { supabase } from "@/integrations/supabase/client";
 import { friendlyError } from "@/lib/errors";
-import { formatINR } from "@/lib/rules";
+import { formatINR, onlineChannelLabel, paidHow } from "@/lib/rules";
 import { billsQuery, type BillWithDetails } from "@/lib/staff-data";
 import { cn } from "@/lib/utils";
 
@@ -88,6 +90,20 @@ function BillingPage() {
     },
   });
 
+  const [code, setCode] = useState("");
+  const verify = useMutation({
+    mutationFn: async (input: { billId: string; code: string }) => {
+      const { error } = await supabase.rpc("staff_verify_online_payment", { p_bill: input.billId, p_code: input.code });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => {
+      setCode("");
+      toast.success("Online payment verified. The table is free and the receipt is ready on the diner's phone.");
+    },
+    onError: (error) => toast.error(friendlyError(error)),
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: ["r", restaurant.id] }),
+  });
+
   const row = (bill: BillWithDetails) => (
     <li key={bill.id}>
       <button
@@ -100,7 +116,10 @@ function BillingPage() {
       >
         <span className="min-w-0">
           <span className="block truncate font-semibold">Table {bill.table?.label ?? "?"}</span>
-          <span className="text-xs text-muted-foreground">Bill #{bill.bill_number}</span>
+          <span className="text-xs text-muted-foreground">
+            Bill #{bill.bill_number}
+            {bill.status === "open" && bill.online_paid_at ? " · Paid online, needs code" : ""}
+          </span>
         </span>
         <span className="text-right font-display font-bold tabular-nums">{formatINR(bill.total_paise)}</span>
       </button>
@@ -142,9 +161,42 @@ function BillingPage() {
               <BillBreakdown bill={selected} />
               {selected.status === "paid" ? (
                 <p className="mt-4 rounded-lg bg-secondary px-4 py-3 text-sm">
-                  Paid by {selected.payments[0]?.method === "card" ? "card" : "cash"} at the counter
+                  Paid {paidHow(selected.payments[0]?.method, selected.online_channel)}
                   {selected.paid_at ? ` on ${new Date(selected.paid_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}` : ""}.
                 </p>
+              ) : selected.online_paid_at ? (
+                <div className="mt-6 rounded-lg border border-success/40 bg-success/10 p-4">
+                  <p className="flex items-center gap-2 font-semibold">
+                    <ShieldCheck className="size-5 text-success" /> Diner paid online by {onlineChannelLabel(selected.online_channel)}
+                  </p>
+                  {canTakePayment ? (
+                    <form
+                      className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,12rem)_auto] sm:items-end"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        verify.mutate({ billId: selected.id, code });
+                      }}
+                    >
+                      <div className="space-y-1.5">
+                        <Label htmlFor="online-code">Diner&apos;s 4-digit code</Label>
+                        <Input
+                          id="online-code"
+                          inputMode="numeric"
+                          autoComplete="off"
+                          maxLength={4}
+                          value={code}
+                          onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
+                          className="h-12 text-center text-xl font-bold tracking-[0.3em] tabular-nums"
+                        />
+                      </div>
+                      <Button type="submit" size="lg" disabled={code.length !== 4 || verify.isPending}>
+                        Verify and close bill
+                      </Button>
+                    </form>
+                  ) : (
+                    <p className="mt-2 text-sm text-muted-foreground">Only a cashier, manager or owner can verify the diner&apos;s code.</p>
+                  )}
+                </div>
               ) : canTakePayment ? (
                 <div className="mt-6 grid gap-3 sm:grid-cols-2">
                   <Button size="lg" onClick={() => setConfirm("cash")}>

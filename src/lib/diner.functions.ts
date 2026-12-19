@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { DinerError, createRequest, fetchSessionState, fetchTableInfo, joinSession, placeOrder } from "./diner.server";
+import { DinerError, createRequest, fetchSessionState, fetchTableInfo, joinSession, payOnline, placeOrder } from "./diner.server";
 
 type Result<T> = { ok: true; data: T } | { ok: false; code: string };
 
@@ -56,3 +56,7 @@ export const placeDinerOrder = createServerFn({ method: "POST" })
 export const requestService = createServerFn({ method: "POST" })
   .inputValidator((d) => session.extend({ type: z.enum(["waiter", "water", "bill"]) }).parse(d))
   .handler(({ data }) => run(() => createRequest(data.sessionId, data.dinerToken, data.type)));
+
+export const payDinerOnline = createServerFn({ method: "POST" })
+  .inputValidator((d) => session.extend({ channel: z.enum(["upi", "card", "netbanking", "wallet"]) }).parse(d))
+  .handler(({ data }) => run(() => payOnline(data.sessionId, data.dinerToken, data.channel)));

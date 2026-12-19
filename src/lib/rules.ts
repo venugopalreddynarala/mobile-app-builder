@@ -96,3 +96,22 @@ export function minutesSince(iso: string, now: number = Date.now()): number {
 
 // An order still in the kitchen after this many minutes is shown as delayed.
 export const DELAY_MINUTES = 15;
+
+// Ways a diner can pay online from the table page.
+export const ONLINE_CHANNELS = [
+  { id: "upi", label: "UPI" },
+  { id: "card", label: "Card" },
+  { id: "netbanking", label: "Net banking" },
+  { id: "wallet", label: "Wallet" },
+] as const;
+export type OnlineChannel = (typeof ONLINE_CHANNELS)[number]["id"];
+
+export function onlineChannelLabel(channel: string | null | undefined): string {
+  return ONLINE_CHANNELS.find((c) => c.id === channel)?.label ?? "Online";
+}
+
+// "in cash at the counter", "by card at the counter", "online (UPI)"
+export function paidHow(method: string | null | undefined, channel?: string | null): string {
+  if (method === "online") return `online (${onlineChannelLabel(channel)})`;
+  return method === "card" ? "by card at the counter" : "in cash at the counter";
+}

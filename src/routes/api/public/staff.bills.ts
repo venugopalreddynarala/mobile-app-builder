@@ -16,7 +16,7 @@ export const Route = createFileRoute("/api/public/staff/bills")({
           const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
           const { data, error } = await supabase
             .from("bills")
-            .select("id, bill_number, status, subtotal_paise, tax_rate, tax_paise, total_paise, paid_at, created_at, items:bill_items(id, name, quantity, line_total_paise), table:dining_tables(label), payments(method)")
+            .select("id, bill_number, status, subtotal_paise, tax_rate, tax_paise, total_paise, paid_at, online_paid_at, online_channel, created_at, items:bill_items(id, name, quantity, line_total_paise), table:dining_tables(label), payments(method)")
             .eq("restaurant_id", input.restaurantId)
             .gt("total_paise", 0)
             .or(`status.eq.open,paid_at.gte.${since}`)
@@ -35,6 +35,8 @@ export const Route = createFileRoute("/api/public/staff/bills")({
               totalPaise: b.total_paise,
               paidAt: b.paid_at ? iso(b.paid_at) : null,
               paymentMethod: b.payments[0]?.method ?? null,
+              onlinePaidAt: b.online_paid_at ? iso(b.online_paid_at) : null,
+              onlineChannel: b.online_channel,
               items: b.items.map((i) => ({ id: i.id, name: i.name, quantity: i.quantity, lineTotalPaise: i.line_total_paise })),
             })),
           };

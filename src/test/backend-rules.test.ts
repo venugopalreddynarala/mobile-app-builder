@@ -141,6 +141,42 @@ describe.skipIf(!ready)("restaurant rules in the database", { timeout: 60_000 },
     expect(order.data?.status).toBe("completed");
   });
 
+  it("closes an online-paid bill only when a cashier, manager or owner enters the diner's code", async () => {
+    const joined = await admin.rpc("diner_join_session", { p_slug: "chai-and-crumb", p_qr_token: token, p_pin: (await admin.from("dining_tables").select("pin").eq("id", tableId).single()).data!.pin });
+    const visit = joined.data![0]!.session_id;
+    try {
+      const line = [{ menu_item_id: CAPPUCCINO, variant_id: null, addon_ids: [], quantity: 1, instructions: "" }];
+      const placed = await admin.rpc("diner_place_order", { p_session: visit, p_items: line as never, p_key: `${key}-online`, p_note: "" });
+      expect(placed.error).toBeNull();
+      const early = await admin.rpc("diner_pay_online", { p_session: visit, p_channel: "upi" });
+      expect(early.error?.message).toBe("ORDERS_NOT_SERVED");
+      for (const status of ["accepted", "preparing", "ready", "served"] as const) {
+        expect((await staff["owner"]!.rpc("staff_update_order_status", { p_order: placed.data!, p_status: status })).error).toBeNull();
+      }
+      expect((await staff["cashier"]!.rpc("diner_pay_online" as never, { p_session: visit, p_channel: "upi" } as never)).error).not.toBeNull();
+      const paid = await admin.rpc("diner_pay_online", { p_session: visit, p_channel: "upi" });
+      expect(paid.data).toMatch(/^\d{4}$/);
+      const again = await admin.rpc("diner_pay_online", { p_session: visit, p_channel: "card" });
+      expect(again.data).toBe(paid.data);
+      const more = await admin.rpc("diner_place_order", { p_session: visit, p_items: line as never, p_key: `${key}-online-2`, p_note: "" });
+      expect(more.error?.message).toBe("BILL_PAID_ONLINE");
+
+      const bill = await admin.from("bills").select("id, status, total_paise").eq("session_id", visit).single();
+      expect(bill.data?.status).toBe("open");
+      const hidden = await staff["owner"]!.from("online_payments").select("code");
+      expect(hidden.data ?? []).toHaveLength(0);
+      const wrong = paid.data === "0000" ? "0001" : "0000";
+      expect((await staff["cashier"]!.rpc("staff_verify_online_payment", { p_bill: bill.data!.id, p_code: wrong })).error?.message).toBe("INVALID_CODE");
+      expect((await staff["waiter"]!.rpc("staff_verify_online_payment", { p_bill: bill.data!.id, p_code: paid.data! })).error?.message).toBe("FORBIDDEN");
+      expect((await admin.from("bills").select("status").eq("id", bill.data!.id).single()).data?.status).toBe("open");
+      expect((await staff["cashier"]!.rpc("staff_verify_online_payment", { p_bill: bill.data!.id, p_code: paid.data! })).error).toBeNull();
+      const after = await admin.from("bills").select("status, session:table_sessions(status), payments(amount_paise, method)").eq("id", bill.data!.id).single();
+      expect(after.data).toEqual({ status: "paid", session: { status: "closed" }, payments: [{ amount_paise: bill.data!.total_paise, method: "online" }] });
+    } finally {
+      await admin.from("table_sessions").delete().eq("id", visit);
+    }
+  });
+
   it("stops the old QR code working once a new one is made", async () => {
     const res = await staff["owner"]!.rpc("staff_regenerate_qr", { p_table: tableId });
     expect(res.error).toBeNull();

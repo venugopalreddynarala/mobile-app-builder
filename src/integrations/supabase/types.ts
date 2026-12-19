@@ -117,6 +117,8 @@ export type Database = {
           bill_number: number
           created_at: string
           id: string
+          online_channel: string | null
+          online_paid_at: string | null
           paid_at: string | null
           restaurant_id: string
           session_id: string
@@ -133,6 +135,8 @@ export type Database = {
           bill_number: number
           created_at?: string
           id?: string
+          online_channel?: string | null
+          online_paid_at?: string | null
           paid_at?: string | null
           restaurant_id: string
           session_id: string
@@ -148,6 +152,8 @@ export type Database = {
           bill_number?: number
           created_at?: string
           id?: string
+          online_channel?: string | null
+          online_paid_at?: string | null
           paid_at?: string | null
           restaurant_id?: string
           session_id?: string
@@ -453,6 +459,74 @@ export type Database = {
             columns: ["restaurant_id"]
             isOneToOne: false
             referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      online_payments: {
+        Row: {
+          amount_paise: number
+          bill_id: string
+          channel: string
+          code: string
+          created_at: string
+          id: string
+          is_demo: boolean
+          restaurant_id: string
+          session_id: string
+          status: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_paise: number
+          bill_id: string
+          channel: string
+          code: string
+          created_at?: string
+          id?: string
+          is_demo?: boolean
+          restaurant_id: string
+          session_id: string
+          status?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          amount_paise?: number
+          bill_id?: string
+          channel?: string
+          code?: string
+          created_at?: string
+          id?: string
+          is_demo?: boolean
+          restaurant_id?: string
+          session_id?: string
+          status?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "online_payments_bill_id_fkey"
+            columns: ["bill_id"]
+            isOneToOne: true
+            referencedRelation: "bills"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "online_payments_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "online_payments_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "table_sessions"
             referencedColumns: ["id"]
           },
         ]
@@ -1078,6 +1152,10 @@ export type Database = {
           session_id: string
         }[]
       }
+      diner_pay_online: {
+        Args: { p_channel: string; p_session: string }
+        Returns: string
+      }
       diner_place_order: {
         Args: {
           p_items: Json
@@ -1135,6 +1213,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      staff_verify_online_payment: {
+        Args: { p_bill: string; p_code: string }
+        Returns: string
+      }
     }
     Enums: {
       bill_status: "open" | "paid"
@@ -1146,7 +1228,7 @@ export type Database = {
         | "served"
         | "completed"
         | "cancelled"
-      payment_method: "cash" | "card"
+      payment_method: "cash" | "card" | "online"
       request_status: "pending" | "acknowledged" | "completed"
       request_type: "waiter" | "water" | "bill"
       session_status: "open" | "closed"
@@ -1289,7 +1371,7 @@ export const Constants = {
         "completed",
         "cancelled",
       ],
-      payment_method: ["cash", "card"],
+      payment_method: ["cash", "card", "online"],
       request_status: ["pending", "acknowledged", "completed"],
       request_type: ["waiter", "water", "bill"],
       session_status: ["open", "closed"],
