@@ -1,7 +1,7 @@
 # SmartQR – Intelligent Restaurant
 
 > **Copyright © 2026 Venu Gopal Reddy Narala. All rights reserved.**
-> This repository is public for viewing only. It is **not open source**: you may not copy, reuse, modify, deploy or redistribute any part of it without written permission. See [LICENSE](./LICENSE).
+> This code is **confidential and not open source**. Nobody may read, copy, reuse, modify, deploy or redistribute any part of it without written permission from the owner. To ask for permission, contact Venu Gopal Reddy Narala. See [LICENSE](./LICENSE).
 
 SmartQR lets a restaurant run a whole table visit from a QR code. Diners scan the code on their table, order and pay from their phone's browser with nothing to install, and the restaurant's staff run the kitchen, the floor and the till from one phone app that shows each person the screens for their role.
 
@@ -227,4 +227,4 @@ bun run test
 
 Copyright © 2026 Venu Gopal Reddy Narala. All rights reserved.
 
-This is proprietary software. Being able to see this repository does not give you permission to use it. Copying, modifying, deploying, redistributing or building a similar product from this code, design or documentation is prohibited without prior written permission. Full terms are in [LICENSE](./LICENSE).
+This is proprietary, confidential software. Reading it needs the owner's written permission in advance, and being able to see this repository does not give you permission to use it. Copying, modifying, deploying, redistributing or building a similar product from this code, design or documentation is prohibited without prior written permission. Full terms are in [LICENSE](./LICENSE).

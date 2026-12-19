@@ -3,22 +3,25 @@ Copyright (c) 2026 Venu Gopal Reddy Narala. All rights reserved.
 
 PROPRIETARY SOFTWARE LICENSE
 
-This repository is published so that it can be viewed. It is NOT open source.
+This software is confidential and is NOT open source. Nobody may read, view
+or access it without the prior written permission of the copyright holder.
 
 1. Ownership
    All source code, database designs, screen designs, text, images, logos,
    documentation and other materials in this repository ("the Software") are
-   the exclusive property of the copyright holder named above.
+   the exclusive and confidential property of the copyright holder named above.
 
 2. No licence granted
    No licence or other right is granted to any person, by implication or
    otherwise, except the limited permission in section 3.
 
-3. Permitted use
-   You may view the Software on the hosting platform where the copyright
-   holder has published it, for the sole purpose of reading and evaluating it,
-   and you may use the platform features that the platform's own terms of
-   service require every public repository to allow.
+3. Access by permission only
+   You may read, view or access the Software only if the copyright holder has
+   given you written permission in advance, and only for the purpose and the
+   period stated in that permission. Permission is personal to you, may be
+   withdrawn at any time, and does not allow you to share the Software or
+   anything you learn from it with anyone else. If you have reached the
+   Software without permission, stop and close it.
 
 4. Prohibited use
    Without prior written permission from the copyright holder you may not:
@@ -49,7 +52,7 @@ This repository is published so that it can be viewed. It is NOT open source.
    DAMAGES OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
 
 9. Termination
-   Any use outside section 3 ends your permission immediately and may be
+   Any access or use outside section 3 ends your permission immediately and may be
    pursued under applicable copyright law.
 
 For permission requests, contact the copyright holder through the repository
